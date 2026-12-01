@@ -4,7 +4,6 @@
   const page = document.getElementById("page");
   const laptopRig = document.getElementById("laptopRig");
   const zoomTouchBtn = document.getElementById("zoomTouchBtn");
-  const zoomTouchLabel = document.getElementById("zoomTouchLabel");
   const winToast = document.getElementById("winToast");
   const trayChime = document.getElementById("trayChime");
   const trayClock = document.getElementById("trayClock");
@@ -28,8 +27,10 @@
   let settleTimer = null;
   let toastStartTimer = null;
   let toastCycleTimer = null;
+  let nudgeDelayTimer = null;
   let nudgeHideTimer = null;
   let nudgeHovered = false;
+  let userToggledZoom = false;
 
   function showNudgeTemporarily(durationMs) {
     clearTimeout(nudgeHideTimer);
@@ -55,7 +56,6 @@
 
   function updateZoomState() {
     const zoomed = page.classList.contains("is-zoomed");
-    zoomTouchLabel.textContent = zoomed ? "Zoom out" : "Zoom in";
     zoomTouchBtn.setAttribute(
       "aria-label",
       zoomed ? "Zoom out to full laptop view" : "Zoom in to notification area"
@@ -97,12 +97,23 @@
     clearTimeout(settleTimer);
     clearTimeout(toastStartTimer);
     clearTimeout(toastCycleTimer);
+    clearTimeout(nudgeDelayTimer);
     clearTimeout(nudgeHideTimer);
+  }
+
+  function scheduleInitialNudge() {
+    clearTimeout(nudgeDelayTimer);
+    nudgeDelayTimer = setTimeout(() => {
+      if (!userToggledZoom) {
+        showNudgeTemporarily(4500);
+      }
+    }, 10000);
   }
 
   function playSequence() {
     clearSequenceTimers();
 
+    userToggledZoom = false;
     winToast.classList.remove("is-visible");
     zoomTouchBtn.classList.remove("is-visible");
     page.classList.remove("is-open", "is-zoomed", "is-settled");
@@ -114,7 +125,7 @@
       page.classList.add("is-open", "is-zoomed", "is-settled");
       updateZoomState();
       showNextToast(50);
-      showNudgeTemporarily(4500);
+      scheduleInitialNudge();
       return;
     }
 
@@ -138,11 +149,13 @@
 
     settleTimer = setTimeout(() => {
       page.classList.add("is-settled");
-      showNudgeTemporarily(4500);
     }, 2950);
+
+    // Quiet touch circle nudge appears 10s later, then fades out
+    scheduleInitialNudge();
   }
 
-  // Subtle parallax tilt + gently reveal touch nudge on pointer move
+  // Subtle parallax tilt after camera settles
   if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
     window.addEventListener("pointermove", (e) => {
       if (!page.classList.contains("is-settled")) return;
@@ -151,7 +164,6 @@
       const factor = page.classList.contains("is-zoomed") ? 1.4 : 2.8;
       laptopRig.style.setProperty("--tilt-y", `${(nx * factor).toFixed(2)}deg`);
       laptopRig.style.setProperty("--tilt-x", `${(-ny * factor * 0.75).toFixed(2)}deg`);
-      showNudgeTemporarily(3200);
     });
 
     window.addEventListener("pointerleave", () => {
@@ -168,15 +180,16 @@
 
   zoomTouchBtn.addEventListener("mouseleave", () => {
     nudgeHovered = false;
-    showNudgeTemporarily(2500);
+    showNudgeTemporarily(2000);
   });
 
   function toggleZoom() {
+    userToggledZoom = true;
     clearTimeout(zoomTimer);
+    clearTimeout(nudgeDelayTimer);
     page.classList.add("is-open", "is-settled");
     page.classList.toggle("is-zoomed");
     updateZoomState();
-    showNudgeTemporarily(3200);
   }
 
   zoomTouchBtn.addEventListener("click", (e) => {

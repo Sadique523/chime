@@ -507,19 +507,6 @@ a {
   animation: touchRipple 2.4s var(--ease-expo) infinite;
 }
 
-.touch-nudge__label {
-  opacity: 0.6;
-  letter-spacing: 0.01em;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-  transition: opacity 0.2s ease;
-  white-space: nowrap;
-}
-
-.touch-nudge:hover .touch-nudge__label,
-.touch-nudge:focus-visible .touch-nudge__label {
-  opacity: 1;
-}
-
 @keyframes touchRipple {
   0% {
     opacity: 0.65;
