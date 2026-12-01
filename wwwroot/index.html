@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chime</title>
+  <meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..400,0..100;1,9..144,300..400,0..100&family=Geist:wght@300..500&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("chime:theme"); } catch (e) {}
+      var root = document.documentElement;
+      if (t === "light" || t === "dark") root.dataset.theme = t;
+      var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) root.dataset.dark = "";
+    })();
+  </script>
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top__brand">
+      <span>Chime</span>
+      <span class="top__status" id="headerStatus">Starting Bluetooth</span>
+    </div>
+    <nav aria-label="Primary">
+      <button type="button" class="nav-btn" data-view="feed" aria-current="page">Feed</button>
+      <button type="button" class="nav-btn" data-view="apps">Apps</button>
+      <button type="button" class="nav-btn" data-view="connect">Connect</button>
+      <button type="button" class="nav-btn" id="dndToggle" aria-pressed="false">DND</button>
+      <button type="button" class="theme" aria-label="Switch to dark mode">
+        <svg class="i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M232.13,143.64a6,6,0,0,0-6-1.49A90.07,90.07,0,0,1,113.86,29.85a6,6,0,0,0-7.49-7.48A102.88,102.88,0,0,0,54.48,58.68,102,102,0,0,0,197.32,201.52a102.88,102.88,0,0,0,36.31-51.89A6,6,0,0,0,232.13,143.64Zm-42,48.29a90,90,0,0,1-126-126A90.9,90.9,0,0,1,99.65,37.66,102.06,102.06,0,0,0,218.34,156.35,90.9,90.9,0,0,1,190.1,191.93Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M122,40V16a6,6,0,0,1,12,0V40a6,6,0,0,1-12,0Zm68,88a62,62,0,1,1-62-62A62.07,62.07,0,0,1,190,128Zm-12,0a50,50,0,1,0-50,50A50.06,50.06,0,0,0,178,128ZM59.76,68.24a6,6,0,1,0,8.48-8.48l-16-16a6,6,0,0,0-8.48,8.48Zm0,119.52-16,16a6,6,0,1,0,8.48,8.48l16-16a6,6,0,1,0-8.48-8.48ZM192,70a6,6,0,0,0,4.24-1.76l16-16a6,6,0,0,0-8.48-8.48l-16,16A6,6,0,0,0,192,70Zm4.24,117.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48-8.48ZM46,128a6,6,0,0,0-6-6H16a6,6,0,0,0,0,12H40A6,6,0,0,0,46,128Zm82,82a6,6,0,0,0-6,6v24a6,6,0,0,0,12,0V216A6,6,0,0,0,128,210Zm112-88H216a6,6,0,0,0,0,12h24a6,6,0,0,0,0-12Z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <aside class="scene scene--waiting" id="scene" aria-hidden="true">
+    <svg viewBox="0 0 460 320" role="presentation">
+      <!-- Subtle ambient orbit behind devices -->
+      <circle class="stroke stroke--faint" cx="230" cy="158" r="134" stroke-dasharray="2 8" />
+
+      <!-- Signal bridge arc from iPhone to Windows display -->
+      <path class="stroke scene__arc" d="M 134 118 Q 222 48 310 112" />
+      <path class="stroke stroke--faint" d="M 134 192 Q 222 232 308 192" stroke-dasharray="2 6" />
+
+      <!-- Ink ripple at Windows notification corner -->
+      <circle class="stroke scene__ripple" cx="386" cy="176" r="10" />
+
+      <!-- iPhone outline (click to refresh / reconnect) -->
+      <g class="scene__phone" id="phoneSketch" tabindex="0" role="button" aria-label="Reconnect iPhone">
+        <rect class="stroke sketch-in" x="48" y="76" width="76" height="156" rx="14" ry="14" />
+        <line class="stroke" x1="76" y1="90" x2="96" y2="90" />
+        <line class="stroke stroke--faint" x1="60" y1="122" x2="112" y2="122" />
+        <line class="stroke stroke--faint" x1="60" y1="132" x2="98" y2="132" />
+        <line class="stroke stroke--faint" x1="60" y1="156" x2="108" y2="156" />
+        <line class="stroke stroke--faint" x1="60" y1="166" x2="90" y2="166" />
+        <line class="stroke" x1="74" y1="220" x2="98" y2="220" />
+        <text class="scene__label" x="86" y="254" text-anchor="middle" id="svgPhoneLabel">iPhone</text>
+      </g>
+
+      <!-- Windows desktop display outline -->
+      <g>
+        <rect class="stroke sketch-in" x="260" y="96" width="152" height="104" rx="4" ry="4" />
+        <line class="stroke" x1="336" y1="200" x2="336" y2="224" />
+        <line class="stroke" x1="308" y1="224" x2="364" y2="224" />
+        <!-- Tiny toast outline inside bottom-right of screen -->
+        <rect class="stroke stroke--faint" x="352" y="164" width="48" height="24" rx="2" ry="2" />
+        <line class="stroke stroke--faint" x1="360" y1="173" x2="386" y2="173" />
+        <line class="stroke stroke--faint" x1="360" y1="180" x2="378" y2="180" />
+        <text class="scene__label" x="336" y="254" text-anchor="middle">This PC</text>
+      </g>
+    </svg>
+  </aside>
+
+  <main>
+    <!-- FEED VIEW -->
+    <section class="view" id="view-feed">
+      <div class="view__head">
+        <div class="kicker" id="feedKicker">Notifications</div>
+        <h1 id="feedHeading">Quiet for now.</h1>
+        <p class="when" id="feedSubline">Pair your iPhone over Bluetooth to mirror notifications here and in Windows.</p>
+        <div class="view__actions">
+          <button type="button" class="link link--go" id="btnGoConnect">Pair iPhone</button>
+          <button type="button" class="link link--go" id="btnTestToast">Test notification</button>
+          <button type="button" class="link link--soft" id="btnClearFeed" hidden>Clear history</button>
+        </div>
+      </div>
+
+      <ol class="feed" id="feedList"></ol>
+      <p class="empty" id="feedEmpty" hidden>No notifications yet. New iPhone alerts will appear as Windows notifications and collect here.</p>
+    </section>
+
+    <!-- APPS VIEW -->
+    <section class="view" id="view-apps" hidden>
+      <div class="view__head">
+        <div class="kicker">Apps</div>
+        <h2>Filter by app</h2>
+        <p>Apps appear here automatically as notifications arrive from your iPhone. Muted apps still show in your feed without popping Windows toasts.</p>
+      </div>
+
+      <ul class="rows" id="appsList"></ul>
+      <p class="empty" id="appsEmpty">No apps seen yet. Once your iPhone sends a notification, you can mute or allow each app individually here.</p>
+    </section>
+
+    <!-- CONNECT VIEW -->
+    <section class="view" id="view-connect" hidden>
+      <div class="view__head">
+        <div class="kicker">Connect</div>
+        <h2 id="connectHeading">Waiting for iPhone</h2>
+        <p id="connectSummary">Checking your Bluetooth LE adapter…</p>
+        <div class="view__actions">
+          <button type="button" class="link link--out" id="btnOpenBt">Windows Bluetooth Settings</button>
+          <button type="button" class="link link--go" id="btnRefreshDevices">Refresh devices</button>
+          <button type="button" class="link link--soft" id="btnReconnect">Reconnect</button>
+        </div>
+      </div>
+
+      <div class="kicker">Paired Bluetooth LE devices</div>
+      <ul class="rows" id="devicesList"></ul>
+      <p class="empty" id="devicesEmpty" hidden>No paired Bluetooth LE devices found yet. Pair your iPhone via Windows Bluetooth Settings first.</p>
+
+      <div class="kicker">How to pair</div>
+      <ol class="steps">
+        <li>Open <strong>Windows Bluetooth Settings</strong> and add your iPhone, or select this PC from your iPhone under <strong>Settings &rarr; Bluetooth</strong>.</li>
+        <li>Accept the pairing code on both devices, then tap <strong>Allow</strong> when iPhone asks to share system notifications.</li>
+        <li>If notifications don’t appear yet, tap the <strong>(i)</strong> icon next to this PC in iPhone Bluetooth settings and turn on <strong>Share System Notifications</strong>.</li>
+      </ol>
+
+      <div class="kicker">Preferences</div>
+      <ul class="rows">
+        <li class="rows__item">
+          <div class="rows__main">
+            <span class="rows__title">BLE discovery</span>
+            <span class="rows__meta">Advertise Apple ANCS support so your iPhone can find this PC</span>
+          </div>
+          <button type="button" class="link rows__ctrl" id="btnToggleAdv">On</button>
+        </li>
+        <li class="rows__item">
+          <div class="rows__main">
+            <span class="rows__title">Start with Windows</span>
+            <span class="rows__meta">Launch quietly in the system tray when you sign in</span>
+          </div>
+          <button type="button" class="link rows__ctrl" id="btnToggleStartup">Off</button>
+        </li>
+      </ul>
+
+      <details class="log-details">
+        <summary>Bluetooth log</summary>
+        <pre class="log-list" id="btLogs">Waiting for events…</pre>
+      </details>
+    </section>
+  </main>
+
+  <div class="toasts" id="notices" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var KEY = "chime:theme";
+      var btn = document.querySelector(".theme");
+      var systemDark = matchMedia("(prefers-color-scheme: dark)");
+      function isDark() {
+        var t = document.documentElement.dataset.theme;
+        return t ? t === "dark" : systemDark.matches;
+      }
+      function notifyHost(dark) {
+        if (window.chrome && window.chrome.webview) {
+          window.chrome.webview.postMessage({ type: "themeChanged", theme: dark ? "dark" : "light" });
+        }
+      }
+      function sync() {
+        var dark = isDark();
+        document.documentElement.toggleAttribute("data-dark", dark);
+        btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          m.setAttribute("content", dark ? "#121211" : "#f4f2ee");
+        });
+        notifyHost(dark);
+      }
+      btn.addEventListener("click", function () {
+        var next = isDark() ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        sync();
+      });
+      systemDark.addEventListener("change", sync);
+      sync();
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
