@@ -507,6 +507,34 @@ a {
   animation: touchRipple 2.4s var(--ease-expo) infinite;
 }
 
+.touch-nudge__cursor {
+  width: 24px;
+  height: 24px;
+  color: rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.75));
+  transition: transform 0.2s var(--ease-expo), color 0.2s ease;
+}
+
+.touch-nudge.is-visible .touch-nudge__cursor {
+  animation: cursorTap 2.4s var(--ease-expo) infinite;
+}
+
+.touch-nudge:hover .touch-nudge__cursor {
+  color: #ffffff;
+}
+
+@keyframes cursorTap {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  14% {
+    transform: translate(-2px, -2px) scale(0.9);
+  }
+  32% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
 @keyframes touchRipple {
   0% {
     opacity: 0.65;
