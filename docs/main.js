@@ -28,6 +28,19 @@
   let settleTimer = null;
   let toastStartTimer = null;
   let toastCycleTimer = null;
+  let nudgeHideTimer = null;
+  let nudgeHovered = false;
+
+  function showNudgeTemporarily(durationMs) {
+    clearTimeout(nudgeHideTimer);
+    zoomTouchBtn.classList.add("is-visible");
+    if (nudgeHovered) return;
+    nudgeHideTimer = setTimeout(() => {
+      if (!nudgeHovered) {
+        zoomTouchBtn.classList.remove("is-visible");
+      }
+    }, durationMs);
+  }
 
   function syncClock() {
     try {
@@ -84,12 +97,14 @@
     clearTimeout(settleTimer);
     clearTimeout(toastStartTimer);
     clearTimeout(toastCycleTimer);
+    clearTimeout(nudgeHideTimer);
   }
 
   function playSequence() {
     clearSequenceTimers();
 
     winToast.classList.remove("is-visible");
+    zoomTouchBtn.classList.remove("is-visible");
     page.classList.remove("is-open", "is-zoomed", "is-settled");
     laptopRig.style.setProperty("--tilt-x", "0deg");
     laptopRig.style.setProperty("--tilt-y", "0deg");
@@ -99,6 +114,7 @@
       page.classList.add("is-open", "is-zoomed", "is-settled");
       updateZoomState();
       showNextToast(50);
+      showNudgeTemporarily(4500);
       return;
     }
 
@@ -122,10 +138,11 @@
 
     settleTimer = setTimeout(() => {
       page.classList.add("is-settled");
+      showNudgeTemporarily(4500);
     }, 2950);
   }
 
-  // Subtle parallax tilt after camera settles
+  // Subtle parallax tilt + gently reveal touch nudge on pointer move
   if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
     window.addEventListener("pointermove", (e) => {
       if (!page.classList.contains("is-settled")) return;
@@ -134,6 +151,7 @@
       const factor = page.classList.contains("is-zoomed") ? 1.4 : 2.8;
       laptopRig.style.setProperty("--tilt-y", `${(nx * factor).toFixed(2)}deg`);
       laptopRig.style.setProperty("--tilt-x", `${(-ny * factor * 0.75).toFixed(2)}deg`);
+      showNudgeTemporarily(3200);
     });
 
     window.addEventListener("pointerleave", () => {
@@ -142,11 +160,23 @@
     });
   }
 
+  zoomTouchBtn.addEventListener("mouseenter", () => {
+    nudgeHovered = true;
+    clearTimeout(nudgeHideTimer);
+    zoomTouchBtn.classList.add("is-visible");
+  });
+
+  zoomTouchBtn.addEventListener("mouseleave", () => {
+    nudgeHovered = false;
+    showNudgeTemporarily(2500);
+  });
+
   zoomTouchBtn.addEventListener("click", () => {
     clearTimeout(zoomTimer);
     page.classList.add("is-open", "is-settled");
     page.classList.toggle("is-zoomed");
     updateZoomState();
+    showNudgeTemporarily(3500);
   });
 
   toastDismiss.addEventListener("click", () => {

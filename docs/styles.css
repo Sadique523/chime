@@ -429,13 +429,14 @@ a {
   transform-origin: top left;
 }
 
-/* Interactive touch circle on the laptop screen to nudge zoom in/out */
+/* Interactive touch circle on the right side of the laptop screen to nudge zoom in/out */
 .touch-nudge {
   position: absolute;
-  left: 56px;
-  bottom: 92px;
+  right: 28px;
+  bottom: 286px;
   z-index: 6;
   display: inline-flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 12px;
   padding: 6px;
@@ -446,11 +447,13 @@ a {
   cursor: pointer;
   pointer-events: auto;
   opacity: 0;
-  transform: scale(0.85);
-  transition: opacity 0.65s var(--ease-expo) 0.4s, transform 0.65s var(--ease-expo) 0.4s, color 0.2s ease;
+  transform: scale(0.9);
+  transition: opacity 0.6s var(--ease-expo), transform 0.6s var(--ease-expo), color 0.2s ease;
 }
 
-.page.is-settled .touch-nudge {
+.touch-nudge.is-visible,
+.touch-nudge:hover,
+.touch-nudge:focus-visible {
   opacity: 1;
   transform: scale(1);
 }
@@ -483,16 +486,9 @@ a {
   transform: scale(0.95);
 }
 
-.touch-nudge__dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
 .touch-nudge__pulse {
   position: absolute;
-  left: 6px;
+  right: 6px;
   top: 6px;
   width: 42px;
   height: 42px;
@@ -502,8 +498,8 @@ a {
   opacity: 0;
 }
 
-.page.is-settled .touch-nudge__pulse {
-  animation: touchRipple 2.6s var(--ease-expo) infinite;
+.touch-nudge.is-visible .touch-nudge__pulse {
+  animation: touchRipple 2.4s var(--ease-expo) infinite;
 }
 
 .touch-nudge__label {
