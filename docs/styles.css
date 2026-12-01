@@ -417,7 +417,12 @@ a {
   width: 36.6%;
   height: 44.0%;
   overflow: hidden;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+
+.page.is-zoomed .screen-bounds {
+  cursor: zoom-out;
 }
 
 /* 2x HiDPI virtual coordinate surface so text stays razor-sharp when camera zooms to ~2x */

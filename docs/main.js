@@ -171,15 +171,27 @@
     showNudgeTemporarily(2500);
   });
 
-  zoomTouchBtn.addEventListener("click", () => {
+  function toggleZoom() {
     clearTimeout(zoomTimer);
     page.classList.add("is-open", "is-settled");
     page.classList.toggle("is-zoomed");
     updateZoomState();
-    showNudgeTemporarily(3500);
+    showNudgeTemporarily(3200);
+  }
+
+  zoomTouchBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleZoom();
   });
 
-  toastDismiss.addEventListener("click", () => {
+  // Clicking anywhere on the laptop screen / stage area toggles zoom in & out
+  page.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) return;
+    toggleZoom();
+  });
+
+  toastDismiss.addEventListener("click", (e) => {
+    e.stopPropagation();
     showNextToast(320);
   });
 
