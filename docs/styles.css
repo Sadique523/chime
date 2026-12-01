@@ -230,31 +230,6 @@ a {
   transform: translateY(0);
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--fg-muted);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
-  transition: color 0.2s ease;
-}
-
-.btn-secondary svg {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.2s var(--ease-expo);
-}
-
-.btn-secondary:hover {
-  color: #ffffff;
-}
-
-.btn-secondary:hover svg {
-  transform: translate(2px, -2px);
-}
-
 /* =========================================================
    LAPTOP STAGE: AUTO-OPEN HINGE + CAMERA ZOOM TO NOTIFICATIONS
    ========================================================= */
