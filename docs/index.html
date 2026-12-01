@@ -16,7 +16,7 @@
   <div class="page" id="page">
     <!-- Minimal top navigation -->
     <header class="nav">
-      <a class="brand" href="https://github.com/Sadique523/chime" target="_blank" rel="noopener">
+      <div class="brand">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M12 3.25a.75.75 0 0 1 .75.75v.6A5.25 5.25 0 0 1 17.25 9.8v3.95l1.35 2.02a.5.5 0 0 1-.42.78H5.82a.5.5 0 0 1-.42-.78l1.35-2.02V9.8a5.25 5.25 0 0 1 4.5-5.2V4a.75.75 0 0 1 .75-.75Z" fill="currentColor"/>
@@ -24,12 +24,10 @@
           </svg>
         </span>
         <span class="brand__name">Chime</span>
-      </a>
+      </div>
 
       <div class="nav__right">
-        <button type="button" class="nav__action" id="zoomToggleBtn" title="Toggle camera zoom">Full view</button>
-        <button type="button" class="nav__action" id="replayBtn" title="Replay opening animation">Replay</button>
-        <a class="nav__link" href="https://github.com/Sadique523/chime" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav__link" href="https://github.com/Sadique523/chime" target="_blank" rel="noopener">View on GitHub</a>
       </div>
     </header>
 
@@ -72,6 +70,21 @@
               <!-- 2x HiDPI virtual Windows display aligned to exact screen bounds -->
               <div class="screen-bounds">
                 <div class="screen-hidpi">
+                  <!-- Interactive touch circle near laptop screen to toggle zoom -->
+                  <button
+                    type="button"
+                    class="touch-nudge"
+                    id="zoomTouchBtn"
+                    aria-label="Zoom out to full laptop view"
+                    title="Toggle zoom"
+                  >
+                    <span class="touch-nudge__pulse" aria-hidden="true"></span>
+                    <span class="touch-nudge__ring" aria-hidden="true">
+                      <span class="touch-nudge__dot"></span>
+                    </span>
+                    <span class="touch-nudge__label" id="zoomTouchLabel">Zoom out</span>
+                  </button>
+
                   <!-- Crisp Windows 11 notification toast -->
                   <div class="win-toast" id="winToast">
                     <div class="win-toast__top">

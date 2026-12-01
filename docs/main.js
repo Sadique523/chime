@@ -3,8 +3,8 @@
 
   const page = document.getElementById("page");
   const laptopRig = document.getElementById("laptopRig");
-  const replayBtn = document.getElementById("replayBtn");
-  const zoomToggleBtn = document.getElementById("zoomToggleBtn");
+  const zoomTouchBtn = document.getElementById("zoomTouchBtn");
+  const zoomTouchLabel = document.getElementById("zoomTouchLabel");
   const winToast = document.getElementById("winToast");
   const trayChime = document.getElementById("trayChime");
   const trayClock = document.getElementById("trayClock");
@@ -40,8 +40,13 @@
     }
   }
 
-  function updateZoomLabel() {
-    zoomToggleBtn.textContent = page.classList.contains("is-zoomed") ? "Full view" : "Zoom in";
+  function updateZoomState() {
+    const zoomed = page.classList.contains("is-zoomed");
+    zoomTouchLabel.textContent = zoomed ? "Zoom out" : "Zoom in";
+    zoomTouchBtn.setAttribute(
+      "aria-label",
+      zoomed ? "Zoom out to full laptop view" : "Zoom in to notification area"
+    );
   }
 
   function renderToast(index) {
@@ -88,16 +93,15 @@
     page.classList.remove("is-open", "is-zoomed", "is-settled");
     laptopRig.style.setProperty("--tilt-x", "0deg");
     laptopRig.style.setProperty("--tilt-y", "0deg");
-    updateZoomLabel();
+    updateZoomState();
 
     if (reducedMotion) {
       page.classList.add("is-open", "is-zoomed", "is-settled");
-      updateZoomLabel();
+      updateZoomState();
       showNextToast(50);
       return;
     }
 
-    // Force reflow so the closed lid starts cleanly at -87deg
     void page.offsetWidth;
 
     // Beat 1: Auto-open laptop lid from closed clamshell
@@ -105,20 +109,20 @@
       page.classList.add("is-open");
     }, 120);
 
-    // Beat 2: Camera smoothly pushes into the bottom-right Windows notification corner
+    // Beat 2: Camera smoothly zooms into the bottom-right Windows notification corner
     zoomTimer = setTimeout(() => {
       page.classList.add("is-zoomed");
-      updateZoomLabel();
+      updateZoomState();
     }, 1450);
 
-    // Beat 3: Notification slides in right as camera arrives at the notification zone
+    // Beat 3: Notification slides in right as camera arrives
     toastStartTimer = setTimeout(() => {
       showNextToast(0);
     }, 2250);
 
     settleTimer = setTimeout(() => {
       page.classList.add("is-settled");
-    }, 3000);
+    }, 2950);
   }
 
   // Subtle parallax tilt after camera settles
@@ -138,20 +142,15 @@
     });
   }
 
-  zoomToggleBtn.addEventListener("click", () => {
+  zoomTouchBtn.addEventListener("click", () => {
     clearTimeout(zoomTimer);
     page.classList.add("is-open", "is-settled");
     page.classList.toggle("is-zoomed");
-    updateZoomLabel();
+    updateZoomState();
   });
 
   toastDismiss.addEventListener("click", () => {
     showNextToast(320);
-  });
-
-  replayBtn.addEventListener("click", () => {
-    sampleIdx = 0;
-    playSequence();
   });
 
   syncClock();
