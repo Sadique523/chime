@@ -8,7 +8,7 @@ A lightweight native Windows 11 tray app and companion window that mirrors iPhon
 - **Two-way dismissal sync** — dismissing on Windows clears the alert on iPhone, and clearing on iPhone removes the Windows toast automatically.
 - **Per-app mute controls** — silence noisy apps from popping Windows toasts while keeping them in your feed.
 - **Do Not Disturb & Start with Windows** — quick toggles in both the companion window and the system tray menu.
-- **Paper & Ink UI** — warm paper/ink light & dark themes synced with the native Windows 11 title bar.
+- **Minimal Light & Dark UI** — compact window synced with the native Windows 11 title bar, live green-light connection status, and a dynamic system tray icon.
 
 ## Pairing your iPhone
 

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Chime.Models;
@@ -31,6 +30,8 @@ public sealed class MainForm : Form
 
     private readonly WebView2 _webView;
     private readonly NotifyIcon _trayIcon;
+    private readonly Icon _idleIcon;
+    private readonly Icon _connectedIcon;
     private readonly ToolStripMenuItem _dndMenuItem;
     private readonly ToolStripMenuItem _startupMenuItem;
     private readonly ToolStripMenuItem _statusMenuItem;
@@ -51,23 +52,24 @@ public sealed class MainForm : Form
         _startMinimized = startMinimized;
 
         Text = "Chime";
-        Width = 1040;
-        Height = 680;
-        MinimumSize = new Size(420, 520);
+        Width = 560;
+        Height = 660;
+        MinimumSize = new Size(400, 480);
         StartPosition = FormStartPosition.CenterScreen;
 
         _isDarkTheme = IsSystemDarkMode();
         ApplyWindowChromeTheme(_isDarkTheme);
 
-        var icon = CreateTrayIcon(_isDarkTheme);
-        Icon = icon;
+        _idleIcon = LoadIconAsset("chime.ico");
+        _connectedIcon = LoadIconAsset("chime-connected.ico", fallback: _idleIcon);
+        Icon = _idleIcon;
 
         _webView = new WebView2
         {
             Dock = DockStyle.Fill,
             DefaultBackgroundColor = _isDarkTheme
-                ? Color.FromArgb(0x12, 0x12, 0x11)
-                : Color.FromArgb(0xF4, 0xF2, 0xEE)
+                ? Color.FromArgb(0x11, 0x11, 0x13)
+                : Color.FromArgb(0xFF, 0xFF, 0xFF)
         };
         Controls.Add(_webView);
 
@@ -107,8 +109,8 @@ public sealed class MainForm : Form
 
         _trayIcon = new NotifyIcon
         {
-            Icon = icon,
-            Text = "Chime — iPhone Notifications",
+            Icon = _idleIcon,
+            Text = "Chime — Waiting for iPhone",
             Visible = true,
             ContextMenuStrip = trayMenu
         };
@@ -192,7 +194,7 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Chime requires Microsoft Edge WebView2 Runtime to display its companion window.\n\n{ex.Message}",
+                $"Chime requires Microsoft Edge WebView2 Runtime to display its window.\n\n{ex.Message}",
                 "Chime",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
@@ -292,8 +294,15 @@ public sealed class MainForm : Form
 
         BeginInvoke(() =>
         {
-            _statusMenuItem.Text = snapshot.StatusText;
-            var tooltip = $"Chime — {snapshot.StatusText}";
+            var isConnected = string.Equals(snapshot.Phase, "connected", StringComparison.OrdinalIgnoreCase);
+            _trayIcon.Icon = isConnected ? _connectedIcon : _idleIcon;
+            _statusMenuItem.Text = isConnected
+                ? $"Connected · {snapshot.ConnectedDeviceName ?? "iPhone"}"
+                : snapshot.StatusText;
+
+            var tooltip = isConnected
+                ? $"Chime — Connected ({snapshot.ConnectedDeviceName ?? "iPhone"})"
+                : $"Chime — {snapshot.StatusText}";
             _trayIcon.Text = tooltip.Length > 63 ? tooltip[..63] : tooltip;
             PushStateToUi();
         });
@@ -332,14 +341,7 @@ public sealed class MainForm : Form
 
         if (!IsDisposed)
         {
-            BeginInvoke(() =>
-            {
-                PushStateToUi();
-                if (!item.PreExisting)
-                {
-                    PostEventToUi("pulse", new { appName = item.AppName });
-                }
-            });
+            BeginInvoke(PushStateToUi);
         }
     }
 
@@ -397,7 +399,7 @@ public sealed class MainForm : Form
             AppName = "Messages",
             Title = "iPhone Preview",
             Subtitle = "Chime",
-            Message = "Your Windows notifications and paper & ink feed are working.",
+            Message = "Windows notifications and the live feed are working.",
             Category = "Social",
             ReceivedAt = DateTimeOffset.Now,
             HasNegativeAction = true,
@@ -472,6 +474,11 @@ public sealed class MainForm : Form
 
         _trayIcon.Visible = false;
         _trayIcon.Dispose();
+        if (!ReferenceEquals(_connectedIcon, _idleIcon))
+        {
+            _connectedIcon.Dispose();
+        }
+        _idleIcon.Dispose();
         _toasts.Dispose();
         _ = _ble.DisposeAsync();
     }
@@ -486,8 +493,8 @@ public sealed class MainForm : Form
     private void ApplyWindowChromeTheme(bool dark)
     {
         BackColor = dark
-            ? Color.FromArgb(0x12, 0x12, 0x11)
-            : Color.FromArgb(0xF4, 0xF2, 0xEE);
+            ? Color.FromArgb(0x11, 0x11, 0x13)
+            : Color.FromArgb(0xFF, 0xFF, 0xFF);
 
         if (_webView is not null && !_webView.IsDisposed)
         {
@@ -503,8 +510,8 @@ public sealed class MainForm : Form
         _ = DwmSetWindowAttribute(Handle, DwmwaUseImmersiveDarkMode, ref useDark, sizeof(int));
 
         // COLORREF is 0x00BBGGRR
-        int captionColor = dark ? 0x00111212 : 0x00EEF2F4;
-        int textColor = dark ? 0x00DEE5E8 : 0x00191A1A;
+        int captionColor = dark ? 0x00131111 : 0x00FFFFFF;
+        int textColor = dark ? 0x00F5F4F4 : 0x00131111;
         _ = DwmSetWindowAttribute(Handle, DwmwaCaptionColor, ref captionColor, sizeof(int));
         _ = DwmSetWindowAttribute(Handle, DwmwaTextColor, ref textColor, sizeof(int));
     }
@@ -528,48 +535,46 @@ public sealed class MainForm : Form
         return false;
     }
 
-    private static Icon CreateTrayIcon(bool dark)
+    private static Icon LoadIconAsset(string fileName, Icon? fallback = null)
     {
-        using var bmp = new Bitmap(32, 32);
-        using var g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Color.Transparent);
-
-        var strokeColor = dark
-            ? Color.FromArgb(0xE8, 0xE5, 0xDE)
-            : Color.FromArgb(0x1A, 0x1A, 0x19);
-
-        using var pen = new Pen(strokeColor, 1.8f)
+        try
         {
-            StartCap = LineCap.Round,
-            EndCap = LineCap.Round,
-            LineJoin = LineJoin.Round
-        };
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", fileName);
+            if (File.Exists(path))
+            {
+                return new Icon(path);
+            }
+        }
+        catch
+        {
+            // Fall through to executable icon
+        }
 
-        // Minimalist outline bell
-        using var path = new GraphicsPath();
-        path.AddArc(9, 6, 14, 14, 180, 180);
-        path.AddLine(23, 13, 25, 22);
-        path.AddLine(25, 22, 7, 22);
-        path.AddLine(7, 22, 9, 13);
-        g.DrawPath(pen, path);
+        if (fallback is not null)
+        {
+            return fallback;
+        }
 
-        // Clapper arc
-        g.DrawArc(pen, 13, 21, 6, 5, 0, 180);
+        try
+        {
+            var exePath = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(exePath))
+            {
+                var extracted = Icon.ExtractAssociatedIcon(exePath);
+                if (extracted is not null)
+                {
+                    return extracted;
+                }
+            }
+        }
+        catch
+        {
+            // Fall through
+        }
 
-        // Top stem
-        g.DrawLine(pen, 16, 4, 16, 6);
-
-        var hIcon = bmp.GetHicon();
-        using var temp = Icon.FromHandle(hIcon);
-        var cloned = (Icon)temp.Clone();
-        DestroyIcon(hIcon);
-        return cloned;
+        return SystemIcons.Application;
     }
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool DestroyIcon(IntPtr hIcon);
 }
