@@ -1,0 +1,736 @@
+:root {
+  --bg: #000000;
+  --fg: #ffffff;
+  --fg-muted: rgba(255, 255, 255, 0.72);
+  --fg-subtle: rgba(255, 255, 255, 0.44);
+  --green: #22c55e;
+  --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+::selection {
+  background: #ffffff;
+  color: #000000;
+}
+
+:focus-visible {
+  outline: 1.5px solid #ffffff;
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Single-screen viewport shell */
+.page {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Top nav */
+.nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 2.3vh, 26px) clamp(20px, 4vw, 48px);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.8s var(--ease-expo) 0.2s, transform 0.8s var(--ease-expo) 0.2s;
+}
+
+.page.is-open .nav {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.brand__mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.brand__name {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav__action,
+.nav__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 13px/1 var(--font);
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.nav__action:hover,
+.nav__link:hover {
+  color: #ffffff;
+}
+
+/* White hero text overlay on top */
+.hero {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  margin-top: clamp(2px, 1.4vh, 22px);
+  margin-bottom: auto;
+  pointer-events: none;
+}
+
+.hero__title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(30px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  color: #ffffff;
+  text-wrap: balance;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(4px);
+  transition:
+    opacity 0.9s var(--ease-expo) 0.45s,
+    transform 0.9s var(--ease-expo) 0.45s,
+    filter 0.9s var(--ease-expo) 0.45s;
+}
+
+.hero__desc {
+  margin: clamp(10px, 1.4vh, 16px) 0 0;
+  max-width: 50ch;
+  font-size: clamp(13.5px, 1.1vw, 15.5px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.9s var(--ease-expo) 0.58s,
+    transform 0.9s var(--ease-expo) 0.58s;
+}
+
+.hero__cta {
+  margin-top: clamp(16px, 2.2vh, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.9s var(--ease-expo) 0.7s,
+    transform 0.9s var(--ease-expo) 0.7s;
+}
+
+.page.is-open .hero__title,
+.page.is-open .hero__desc,
+.page.is-open .hero__cta {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #09090b;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s var(--ease-expo), background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-download svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-download:hover {
+  background: #ececf0;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+}
+
+.btn-download:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  transition: color 0.2s ease;
+}
+
+.btn-secondary svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s var(--ease-expo);
+}
+
+.btn-secondary:hover {
+  color: #ffffff;
+}
+
+.btn-secondary:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* =========================================================
+   LAPTOP STAGE: AUTO-OPEN HINGE + CAMERA ZOOM TO NOTIFICATIONS
+   ========================================================= */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Soft studio light bloom behind the laptop as it opens */
+.stage__halo {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  width: min(74vw, 920px);
+  height: min(48vh, 440px);
+  transform: translateX(-50%) scale(0.75);
+  background: radial-gradient(ellipse at 50% 60%, rgba(185, 200, 224, 0.14) 0%, rgba(120, 138, 168, 0.04) 45%, transparent 72%);
+  opacity: 0;
+  transition: opacity 1.5s var(--ease-expo) 0.3s, transform 1.6s var(--ease-expo) 0.3s;
+}
+
+.page.is-open .stage__halo {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Readability gradient so white overlay text stays razor-sharp even when zoomed in */
+.stage__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.64) 24%,
+    rgba(0, 0, 0, 0.18) 44%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0) 86%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+/* Cinema camera layer: starts wide (1x), then smoothly zooms into notification corner */
+.laptop-camera {
+  position: relative;
+  width: min(100vw, calc(100dvh * 1376 / 768));
+  aspect-ratio: 1376 / 768;
+  /* Anchor zoom directly on the bottom-right notification & taskbar area */
+  transform-origin: 58.5% 81.5%;
+  will-change: transform;
+  transform: scale(1) translate3d(0, 0, 0);
+  transition: transform 1.55s var(--ease-cine);
+}
+
+.page.is-zoomed .laptop-camera {
+  transform: scale(1.96) translate3d(-2.5%, 3.5%, 0);
+}
+
+.laptop-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 78%;
+  transition: transform 0.35s ease-out;
+  transform: perspective(1500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+/* Layer A: Grounded base + keyboard deck + reflection (below y = 81.0%) */
+.laptop-base {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(80.9% 0 0 0);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  filter: brightness(0.55);
+  transition: filter 1.2s var(--ease-expo) 0.1s;
+}
+
+.page.is-open .laptop-base {
+  filter: brightness(1);
+}
+
+/* Layer B: 3D perspective container for the hinged display lid */
+.laptop-lid-pivot {
+  position: absolute;
+  inset: 0;
+  perspective: 1150px;
+  perspective-origin: 50% 62%;
+}
+
+/* Hinged display lid (above y = 81.0%, rotating around the exact hinge line at y = 81.0%) */
+.laptop-lid {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(33.6% 30.7% 19.0% 30.7%);
+  transform-origin: 50% 81.0%;
+  will-change: transform, filter;
+  /* Start closed down toward the front lip of the keyboard */
+  transform: rotateX(-82deg);
+  filter: brightness(0.28) contrast(1.08);
+  transition:
+    transform 1.35s var(--ease-cine),
+    filter 1.25s var(--ease-expo) 0.12s;
+}
+
+.page.is-open .laptop-lid {
+  transform: rotateX(0deg);
+  filter: brightness(1) contrast(1);
+}
+
+.laptop-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Screen wakes up smoothly as the lid hinges past half-open */
+.screen-sleep-veil {
+  position: absolute;
+  left: 31.6%;
+  top: 35.8%;
+  width: 36.8%;
+  height: 44.3%;
+  background: #020203;
+  opacity: 0.96;
+  pointer-events: none;
+  transition: opacity 0.95s ease-out 0.55s;
+}
+
+.page.is-open .screen-sleep-veil {
+  opacity: 0;
+}
+
+/* Specular light sweep across newly opened screen */
+.laptop-sheen {
+  position: absolute;
+  left: 31.6%;
+  top: 35.8%;
+  width: 36.8%;
+  height: 44.3%;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.laptop-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.12) 49%,
+    rgba(255, 255, 255, 0.03) 53%,
+    transparent 62%
+  );
+  transform: translateX(-85%);
+}
+
+.page.is-open .laptop-sheen::after {
+  animation: sheenSweep 1.45s var(--ease-expo) 0.6s forwards;
+}
+
+@keyframes sheenSweep {
+  from { transform: translateX(-85%); }
+  to { transform: translateX(95%); }
+}
+
+/* Exact inner display bounds of laptop-hero.jpg */
+.screen-bounds {
+  position: absolute;
+  left: 31.7%;
+  top: 36.0%;
+  width: 36.6%;
+  height: 44.0%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 2x HiDPI virtual coordinate surface so text stays razor-sharp when camera zooms to ~2x */
+.screen-hidpi {
+  position: relative;
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+  transform-origin: top left;
+}
+
+/* Crisp Windows 11 notification toast inside the laptop display */
+.win-toast {
+  position: absolute;
+  right: 26px;
+  bottom: 72px;
+  width: min(50%, 440px);
+  padding: 18px 20px;
+  border-radius: 13px;
+  background: rgba(24, 24, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  text-align: left;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateX(34px) translateY(6px) scale(0.96);
+  transition: opacity 0.45s var(--ease-expo), transform 0.55s var(--ease-expo);
+}
+
+.win-toast.is-visible {
+  opacity: 1;
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+.win-toast__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.win-toast__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+
+.win-toast__appicon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.win-toast__appicon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.win-toast__via {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 400;
+}
+
+.win-toast__time {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.win-toast__title {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-toast__body {
+  margin-top: 4px;
+  font-size: 17.5px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.8);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.win-toast__actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.win-toast__btn {
+  padding: 6px 16px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  font: 500 15px/1.3 var(--font);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.win-toast__btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Authentic minimal Windows 11 taskbar strip at bottom of laptop display */
+.win-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: rgba(14, 14, 18, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 0.7s ease 0.9s;
+}
+
+.page.is-open .win-taskbar {
+  opacity: 1;
+}
+
+.win-taskbar__tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.tray-chime {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.tray-chime svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tray-chime__dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid #0e0e12;
+  transition: transform 0.35s var(--ease-expo);
+}
+
+.tray-chime.is-ping .tray-chime__dot {
+  transform: scale(1.35);
+}
+
+.tray-glyph {
+  width: 20px;
+  height: 20px;
+  opacity: 0.72;
+}
+
+.tray-clock {
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Footer */
+.foot {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(12px, 1.7vh, 18px) 20px;
+  font-size: 12px;
+  color: var(--fg-subtle);
+  opacity: 0;
+  transition: opacity 0.9s ease 0.9s;
+}
+
+.page.is-open .foot {
+  opacity: 1;
+}
+
+.foot__sep {
+  opacity: 0.5;
+}
+
+/* Responsive: mobile framing */
+@media (max-width: 760px) {
+  .hero {
+    margin-top: 3vh;
+    padding: 0 20px;
+  }
+
+  .hero__title {
+    font-size: clamp(28px, 8vw, 38px);
+    max-width: 14ch;
+  }
+
+  .hero__desc {
+    font-size: 13.5px;
+    max-width: 34ch;
+  }
+
+  .laptop-camera {
+    width: 100%;
+    margin-bottom: 5vh;
+    transform-origin: 58% 76%;
+    transform: scale(1.48) translate3d(0, 0, 0);
+  }
+
+  .page.is-zoomed .laptop-camera {
+    transform: scale(2.55) translate3d(-4%, -2%, 0);
+  }
+
+  .win-toast {
+    right: 16px;
+    bottom: 62px;
+    width: 68%;
+    padding: 14px 16px;
+  }
+
+  .foot {
+    font-size: 11px;
+    gap: 8px;
+  }
+}
+
+@media (max-height: 640px) {
+  .hero__desc {
+    display: none;
+  }
+
+  .hero__cta {
+    margin-top: 14px;
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .hero__title,
+  .hero__desc,
+  .hero__cta,
+  .stage__halo,
+  .laptop-camera,
+  .laptop-base,
+  .laptop-lid,
+  .screen-sleep-veil,
+  .win-taskbar,
+  .win-toast,
+  .foot {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .laptop-sheen {
+    display: none;
+  }
+}

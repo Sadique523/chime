@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chime — iPhone notifications on Windows</title>
+  <meta name="description" content="Mirror every iPhone notification to Windows 10 and 11 over Bluetooth LE. Native toasts, two-way dismiss, and a quiet system tray app. No iOS app required." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page" id="page">
+    <!-- Minimal top navigation -->
+    <header class="nav">
+      <a class="brand" href="https://github.com/Sadique523/chime" target="_blank" rel="noopener">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.25a.75.75 0 0 1 .75.75v.6A5.25 5.25 0 0 1 17.25 9.8v3.95l1.35 2.02a.5.5 0 0 1-.42.78H5.82a.5.5 0 0 1-.42-.78l1.35-2.02V9.8a5.25 5.25 0 0 1 4.5-5.2V4a.75.75 0 0 1 .75-.75Z" fill="currentColor"/>
+            <path d="M9.6 18.25a2.45 2.45 0 0 0 4.8 0H9.6Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand__name">Chime</span>
+      </a>
+
+      <div class="nav__right">
+        <button type="button" class="nav__action" id="zoomToggleBtn" title="Toggle camera zoom">Full view</button>
+        <button type="button" class="nav__action" id="replayBtn" title="Replay opening animation">Replay</button>
+        <a class="nav__link" href="https://github.com/Sadique523/chime" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </header>
+
+    <!-- Studio laptop stage: auto-open hinge + camera zoom to notification area -->
+    <div class="stage" aria-hidden="true">
+      <div class="stage__halo"></div>
+
+      <div class="laptop-camera" id="laptopCamera">
+        <div class="laptop-rig" id="laptopRig">
+          <!-- Grounded lower chassis + keyboard deck + studio reflection -->
+          <div class="laptop-base">
+            <img
+              class="laptop-img"
+              src="assets/laptop-hero.jpg"
+              alt=""
+              width="1376"
+              height="768"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
+
+          <!-- Hinged upper display lid that physically swings open from closed -->
+          <div class="laptop-lid-pivot">
+            <div class="laptop-lid">
+              <img
+                class="laptop-img"
+                src="assets/laptop-hero.jpg"
+                alt=""
+                width="1376"
+                height="768"
+                decoding="async"
+                fetchpriority="high"
+              />
+              <!-- Dark veil while lid is closed / waking up -->
+              <div class="screen-sleep-veil"></div>
+              <!-- Specular light sweep across newly opened screen -->
+              <div class="laptop-sheen"></div>
+
+              <!-- 2x HiDPI virtual Windows display aligned to exact screen bounds -->
+              <div class="screen-bounds">
+                <div class="screen-hidpi">
+                  <!-- Crisp Windows 11 notification toast -->
+                  <div class="win-toast" id="winToast">
+                    <div class="win-toast__top">
+                      <span class="win-toast__source">
+                        <span class="win-toast__appicon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3.5a.75.75 0 0 1 .75.75v.55A5.2 5.2 0 0 1 17.2 9.9v3.8l1.3 1.95a.48.48 0 0 1-.4.75H5.9a.48.48 0 0 1-.4-.75l1.3-1.95V9.9a5.2 5.2 0 0 1 4.45-5.1v-.55A.75.75 0 0 1 12 3.5Z" fill="currentColor"/>
+                            <path d="M9.7 18.2a2.35 2.35 0 0 0 4.6 0H9.7Z" fill="currentColor"/>
+                          </svg>
+                        </span>
+                        <span id="toastApp">Messages</span>
+                        <span class="win-toast__via">· iPhone</span>
+                      </span>
+                      <span class="win-toast__time" id="toastTime">now</span>
+                    </div>
+                    <div class="win-toast__title" id="toastTitle">Maya</div>
+                    <div class="win-toast__body" id="toastBody">Grabbing coffee downstairs, want one?</div>
+                    <div class="win-toast__actions">
+                      <button type="button" class="win-toast__btn" id="toastDismiss" tabindex="-1">Dismiss</button>
+                    </div>
+                  </div>
+
+                  <!-- Authentic minimal Windows 11 taskbar corner -->
+                  <div class="win-taskbar">
+                    <div class="win-taskbar__tray">
+                      <!-- Chime tray icon with live green connected dot -->
+                      <span class="tray-chime" id="trayChime">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M12 4a5 5 0 0 1 5 5v3.8l1.2 1.8a.45.45 0 0 1-.37.7H6.17a.45.45 0 0 1-.37-.7L7 12.8V9a5 5 0 0 1 5-5Z" fill="currentColor"/>
+                          <path d="M9.8 17.8a2.25 2.25 0 0 0 4.4 0H9.8Z" fill="currentColor"/>
+                        </svg>
+                        <span class="tray-chime__dot"></span>
+                      </span>
+                      <!-- Subtle Wi-Fi & Bluetooth glyphs -->
+                      <svg class="tray-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2.5 6.4a8 8 0 0 1 11 0"/>
+                        <path d="M4.8 8.9a4.8 4.8 0 0 1 6.4 0"/>
+                        <circle cx="8" cy="11.6" r="0.8" fill="currentColor" stroke="none"/>
+                      </svg>
+                      <span class="tray-clock" id="trayClock">9:41 PM</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage__vignette"></div>
+    </div>
+
+    <!-- Crisp white text overlay on top -->
+    <main class="hero">
+      <h1 class="hero__title">iPhone notifications, on Windows.</h1>
+      <p class="hero__desc">
+        Mirrors every iPhone alert over Bluetooth LE as native Windows notifications—with two-way dismiss, per-app mute, and no iOS app required.
+      </p>
+      <div class="hero__cta">
+        <a
+          class="btn-download"
+          href="https://github.com/Sadique523/chime/releases"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5v9.5"/>
+            <path d="M6.25 9.75 10 13.5l3.75-3.75"/>
+            <path d="M4 16h12"/>
+          </svg>
+          <span>Download for Windows</span>
+        </a>
+        <a
+          class="btn-secondary"
+          href="https://github.com/Sadique523/chime"
+          target="_blank"
+          rel="noopener"
+        >
+          Source code
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5"/>
+            <path d="M6 4.5h5.5V10"/>
+          </svg>
+        </a>
+      </div>
+    </main>
+
+    <!-- Quiet single-line bottom meta -->
+    <footer class="foot">
+      <span>Windows 10 &amp; 11</span>
+      <span class="foot__sep" aria-hidden="true">·</span>
+      <span>Bluetooth LE (ANCS)</span>
+      <span class="foot__sep" aria-hidden="true">·</span>
+      <span>Open source · MIT</span>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
